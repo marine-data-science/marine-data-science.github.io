@@ -84,7 +84,7 @@ Standalone pages from `content/pages/*.mdx`, except `home.mdx`, may also be publ
 
 - People: one MDX file per person. `detailPage: true` creates a local profile page, `detailPage: false` keeps the person overview-only, and an external URL links to an external profile. `alumni: true` moves a person into the Alumni list below current members.
 - Research: one MDX file per research topic. Tags and summaries come from the topic frontmatter.
-- Projects: only active project files are listed. Funding, duration, partners, and contacts live in the project frontmatter.
+- Projects: only active project files are listed. Funding, funding volume, duration, partners, and contacts live in the project frontmatter and are rendered in the metadata box; project body text should not repeat them.
 - Teaching: semester projects, teaching material, and summer schools are item files under `content/teaching/`.
 - Theses: every topic is an item file. Topics with full text use `detailPage: true`; list-only topics use `detailPage: false`. `status` groups topics on the Theses overview, while `keywords` provide the blue teaser pills.
 - Publications: grouped by year from `content/publications/index.mdx`; no individual publication pages are generated.

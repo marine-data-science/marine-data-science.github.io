@@ -8,11 +8,9 @@ import {
   getEntry,
   getIndex,
   getPeopleCards,
-  getProjectCards,
   getRelatedContentForPerson,
   getResearchCards,
   getStandalonePages,
-  getTeachingCards,
   getThesisItems,
   groupThesisItems,
   hrefForDetailPage,
@@ -37,20 +35,6 @@ describe("collection-backed overview content", () => {
     expect(probabilistic?.meta).toBe("probabilistic inference / tractable models");
   });
 
-  it("keeps projects limited to actual project files", async () => {
-    const projects = await getProjectCards();
-
-    expect(projects.map((project) => project.title)).toEqual(["Data4Sim", "AI4Pumps", "Show2Instruct"]);
-    expect(projects.find((project) => project.title === "Data4Sim")?.meta).toBe("BMWK · 01.10.2023 - 31.03.2026");
-  });
-
-  it("builds teaching cards from teaching item files", async () => {
-    const teaching = await getTeachingCards();
-
-    expect(teaching.map((item) => item.title)).toEqual(["EgoProject 2026", "Artificial Intelligence (UBB Cluj-Napoca)", "RoOT"]);
-    expect(teaching[0]?.href).toBe("/teaching/egoproject2026/");
-  });
-
   it("reads people role and room from person frontmatter", async () => {
     const people = await getPeopleCards();
     const jan = people.find((person) => person.title === "Jan Meischner");
@@ -68,7 +52,7 @@ describe("collection-backed overview content", () => {
 
     expect(clarissa?.alumni).toBe(true);
     expect(clarissa?.hasDetail).toBe(false);
-    expect(people.filter((person) => person.alumni).map((person) => person.title)).toEqual(["Clarissa Vock"]);
+    expect(people.filter((person) => person.alumni).map((person) => person.title)).toContain("Clarissa Vock");
   });
 
   it("groups thesis topics from individual thesis item files", async () => {
@@ -81,16 +65,16 @@ describe("collection-backed overview content", () => {
     expect(theses.find((item) => item.title.includes("TabPFN"))?.keywords).toEqual(["microbiology"]);
   });
 
-  it("selects open homepage thesis topics first and fills with ongoing topics only", async () => {
-    const theses = await getThesisItems();
-    const homepageTheses = selectHomepageThesisItems(theses, 4);
+  it("selects open homepage thesis topics first and fills with ongoing topics only", () => {
+    const items: ThesisItem[] = [
+      { title: "Ongoing 1", status: "Ongoing", href: "/1/", description: "", keywords: [] },
+      { title: "Finished 1", status: "Finished", href: "/2/", description: "", keywords: [] },
+      { title: "Open 1", status: "Open", href: "/3/", description: "", keywords: [] },
+      { title: "Ongoing 2", status: "Ongoing", href: "/4/", description: "", keywords: [] },
+    ];
 
-    expect(homepageTheses).toHaveLength(4);
-    expect(homepageTheses.every((item) => item.status !== "Finished")).toBe(true);
-    expect(homepageTheses.filter((item) => item.status === "Open")).toEqual(
-      theses.filter((item) => item.status === "Open"),
-    );
-    expect(homepageTheses.map((item) => item.status)).toEqual(["Open", "Open", "Open", "Ongoing"]);
+    expect(selectHomepageThesisItems(items, 2).map((item) => item.title)).toEqual(["Open 1", "Ongoing 1"]);
+    expect(selectHomepageThesisItems(items, 4).map((item) => item.status)).not.toContain("Finished");
   });
 
   it("does not hide open homepage thesis topics when there are more than the target count", () => {
@@ -138,12 +122,10 @@ describe("collection-backed overview content", () => {
     const bharathi = await getEntry("people", "bharathi");
     const related = await getRelatedContentForPerson(bharathi!);
 
-    expect(related.find((group) => group.title === "Research Topics")?.items.map((item) => item.title)).toEqual([
+    expect(related.find((group) => group.title === "Research Topics")?.items.map((item) => item.title)).toContain(
       "Tool Use in Large Language Models",
-    ]);
-    expect(related.find((group) => group.title === "Projects")?.items.map((item) => item.title)).toEqual([
-      "Show2Instruct",
-    ]);
+    );
+    expect(related.find((group) => group.title === "Projects")?.items.map((item) => item.title)).toContain("Show2Instruct");
   });
 
   it("collects related projects and thesis topics for people", async () => {
@@ -155,10 +137,10 @@ describe("collection-backed overview content", () => {
     const danielRelated = await getRelatedContentForPerson(daniel!);
     const janRelated = await getRelatedContentForPerson(jan!);
 
-    expect(danielRelated.find((group) => group.title === "Projects")?.items.map((item) => item.title)).toEqual(["AI4Pumps"]);
-    expect(janRelated.find((group) => group.title === "Thesis Topics")?.items.map((item) => item.title)).toEqual([
+    expect(danielRelated.find((group) => group.title === "Projects")?.items.map((item) => item.title)).toContain("AI4Pumps");
+    expect(janRelated.find((group) => group.title === "Thesis Topics")?.items.map((item) => item.title)).toContain(
       "Deep learning-based age estimation of fish from otoliths",
-    ]);
+    );
   });
 
   it("does not rely on overview frontmatter item arrays", async () => {

@@ -386,6 +386,7 @@ export async function metadataRowsForEntry(entry: ItemEntry): Promise<MetadataRo
   if (entry.collection === "projects") {
     return compactRows([
       ["Funding", entry.data.funding],
+      ["Funding volume", entry.data.fundingVolume],
       ["Duration", entry.data.duration],
       ["Partners", entry.data.partners.join(", ")],
       linkedPeopleRow("Contact", entry.data.contact, people),

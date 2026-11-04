@@ -322,6 +322,7 @@ tags:
   - sensor data
   - applied machine learning
 funding: BMWK
+fundingVolume: 250,000 EUR for the University of Rostock
 duration: 01.01.2026 - 31.12.2028
 partners:
   - Example Partner GmbH
@@ -346,6 +347,7 @@ Optional fields:
 - `order`
 - `tags`
 - `funding`
+- `fundingVolume`
 - `duration`
 - `partners`
 - `contact`

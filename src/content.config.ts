@@ -67,6 +67,7 @@ const projects = defineCollection({
     detailPage: detailPageSchema.optional().default(true),
     tags: z.array(z.string()).optional().default([]),
     funding: z.string().optional(),
+    fundingVolume: z.string().optional(),
     duration: z.string().optional(),
     partners: z.array(z.string()).optional().default([]),
     contact: z.string().optional(),
